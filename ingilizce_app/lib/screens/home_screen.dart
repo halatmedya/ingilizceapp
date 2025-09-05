@@ -114,81 +114,93 @@ class HomeScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
       ),
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
-          color: Color(0xFFfde7b5),
+          image: DecorationImage(
+            image: AssetImage('assets/arkaplan.png'),
+            fit: BoxFit.cover,
+          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 20.0),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-              GridView.count(
-                shrinkWrap: true,
-                crossAxisCount: 2,
-                crossAxisSpacing: 0,
-                mainAxisSpacing: 16,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            color: const Color(0xFFfde7b5).withOpacity(0.8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 20.0),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
                 children: [
-                  _buildImageButton(
-                    context,
-                    assetPath: 'assets/Kategoriler.webp',
-                    semanticsLabel: 'Kategoriler',
-                    size: 185, // restore 185 for Kategoriler
-                    onTap: () => Navigator.push(
+                GridView.count(
+                  shrinkWrap: true,
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 0,
+                  mainAxisSpacing: 16,
+                  children: [
+                    _buildImageButton(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const CategoriesScreen(),
+                      assetPath: 'assets/Kategoriler.webp',
+                      semanticsLabel: 'Kategoriler',
+                      size: 185, // restore 185 for Kategoriler
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CategoriesScreen(),
+                        ),
                       ),
                     ),
-                  ),
-                  _buildImageButton(
-                    context,
-                    assetPath: 'assets/Keşfet.webp',
-                    semanticsLabel: 'Keşfet',
-                    onTap: () => Navigator.push(
+                    _buildImageButton(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const ExploreScreen(),
+                      assetPath: 'assets/Kesfet.webp',
+                      semanticsLabel: 'Keşfet',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ExploreScreen(),
+                        ),
                       ),
                     ),
-                  ),
-                  _buildImageButton(
-                    context,
-                    assetPath: 'assets/Kendini Test Et.webp',
-                    semanticsLabel: 'Kendini Test Et',
-                    onTap: () => Navigator.push(
+                    _buildImageButton(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const SelfTestMenuScreen(),
+                      assetPath: 'assets/Kendini Test Et.webp',
+                      semanticsLabel: 'Kendini Test Et',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SelfTestMenuScreen(),
+                        ),
                       ),
                     ),
-                  ),
+                    _buildImageButton(
+                      context,
+                      assetPath: 'assets/Ara.webp',
+                      semanticsLabel: 'Ara',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SearchScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                  const SizedBox(height: 16),
                   _buildImageButton(
                     context,
-                    assetPath: 'assets/Ara.webp',
-                    semanticsLabel: 'Ara',
+                    assetPath: 'assets/Favoriler.webp',
+                    semanticsLabel: 'Favoriler',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const SearchScreen(),
+                        builder: (context) => const fav.FavoritesPage(),
                       ),
                     ),
                   ),
                 ],
               ),
-                const SizedBox(height: 16),
-                _buildImageButton(
-                  context,
-                  assetPath: 'assets/Favoriler.webp',
-                  semanticsLabel: 'Favoriler',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const fav.FavoritesPage(),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
         ),
