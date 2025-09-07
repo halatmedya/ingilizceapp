@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/book.dart';
 import '../models/book_page.dart';
+import '../services/audio_service.dart';
 import '../widgets/animated_image_loading.dart';
 
 class AssetPreloader {
@@ -44,7 +45,7 @@ class AssetPreloader {
           await rootBundle.load(imagePaths[i]);
           await precacheImage(AssetImage(imagePaths[i]), context);
           
-          double imageProgress = (i + 1) / imagePaths.length * 0.6; // %60'lık dilim
+          double imageProgress = (i + 1) / imagePaths.length * 0.5; // %50'lik dilim (daha az yer veriyoruz)
           onProgress('Görseller yükleniyor... (${i + 1}/${imagePaths.length})', 0.2 + imageProgress);
           
           // Her 3 resimde bir kısa bekleme
@@ -56,17 +57,21 @@ class AssetPreloader {
         }
       }
       
-      onProgress('Sesler kontrol ediliyor...', 0.8);
+      onProgress('Sesler yükleniyor...', 0.7);
       
-      // Ses dosyalarını kontrol et
+      // Ses dosyalarını gerçek anlamda preload et
       for (int i = 0; i < audioPaths.length; i++) {
         try {
-          await rootBundle.load(audioPaths[i]);
+          bool success = await AudioService.preloadAudio(audioPaths[i]);
           
-          double audioProgress = (i + 1) / audioPaths.length * 0.2; // %20'lik dilim
-          onProgress('Sesler kontrol ediliyor... (${i + 1}/${audioPaths.length})', 0.8 + audioProgress);
+          double audioProgress = (i + 1) / audioPaths.length * 0.3; // %30'luk dilim
+          onProgress('Sesler yükleniyor... (${i + 1}/${audioPaths.length})', 0.7 + audioProgress);
+          
+          if (success) {
+            debugPrint('Ses başarıyla preload edildi: ${audioPaths[i]}');
+          }
         } catch (e) {
-          debugPrint('Ses dosyası bulunamadı: ${audioPaths[i]} - $e');
+          debugPrint('Ses preload hatası: ${audioPaths[i]} - $e');
         }
       }
       
@@ -105,12 +110,12 @@ class AssetPreloader {
           }
         }
         
-        // Ses dosyasını kontrol et
+        // Ses dosyasını preload et
         if (page.audioPath.isNotEmpty) {
           try {
-            await rootBundle.load(page.audioPath);
+            await AudioService.preloadAudio(page.audioPath);
           } catch (e) {
-            debugPrint('Background preload failed for audio: ${page.audioPath}');
+            debugPrint('Background audio preload failed: ${page.audioPath}');
           }
         }
         

@@ -30,6 +30,7 @@ class _TestListenRevealImageScreenState extends State<TestListenRevealImageScree
   final _rand = Random();
   bool _loading = true;
   List<BookPage> _pool = [];
+  List<BookPage> _questionPool = []; // Sırayla kullanılacak sorular
   int _qIndex = 0; // 0..19
   late ConfettiController _confetti;
 
@@ -88,7 +89,37 @@ class _TestListenRevealImageScreenState extends State<TestListenRevealImageScree
     }
     
     allPages.shuffle(_rand);
-    _pool = allPages.take(20).toList();
+    
+    // Maksimum 20 soru veya mevcut içerik sayısı kadar
+    int maxQuestions = allPages.length < 20 ? allPages.length : 20;
+    _pool = allPages.take(maxQuestions * 4).toList(); // Yanlış cevaplar için extra
+    _questionPool = allPages.take(maxQuestions).toList(); // Sadece sorular
+    
+    // İlk birkaç sesin preload edilmesi yeterli - arka planda devam eder
+    List<String> firstAudios = _questionPool
+        .take(5) // İlk 5 ses dosyası
+        .where((page) => page.audioPath.isNotEmpty)
+        .map((page) => page.audioPath)
+        .toList();
+    
+    if (firstAudios.isNotEmpty) {
+      debugPrint('Test için ilk ${firstAudios.length} ses dosyası preload ediliyor...');
+      await AudioService.preloadMultipleAudios(firstAudios);
+      debugPrint('İlk ses dosyaları preload tamamlandı!');
+      
+      // Diğer sesler arka planda preload edilsin
+      List<String> remainingAudios = _questionPool
+          .skip(5)
+          .where((page) => page.audioPath.isNotEmpty)
+          .map((page) => page.audioPath)
+          .toList();
+      
+      if (remainingAudios.isNotEmpty) {
+        AudioService.preloadMultipleAudios(remainingAudios).then((_) {
+          debugPrint('Kalan ses dosyaları arka planda preload tamamlandı!');
+        });
+      }
+    }
     
     setState(() {
       _loading = false;
@@ -98,12 +129,12 @@ class _TestListenRevealImageScreenState extends State<TestListenRevealImageScree
   }
 
   void _nextQuestion() {
-    if (_qIndex >= 20) {
+    if (_qIndex >= _questionPool.length) {
       _finishTest();
       return;
     }
 
-    _currentQuestion = _inRedo ? _redoPages[_redoIndex] : _pool[_qIndex];
+    _currentQuestion = _inRedo ? _redoPages[_redoIndex] : _questionPool[_qIndex];
     
     setState(() {
       _isRevealed = false;

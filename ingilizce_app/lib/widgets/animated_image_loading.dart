@@ -117,7 +117,7 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
       _turkishText = 'İngilizcenin eğlenceli dünyasını keşfetmeye hazırmısın?';
       _englishText = 'Are you ready to discover the fun world of English?';
     } else if (widget.isTest) {
-      _turkishText = 'Kendini test etmeye hazırmısın soruları doğru cevapla puanlı topla...';
+      _turkishText = 'Kendini test etmeye hazırmısın ? Soruları doğru cevapla , puanları topla ...';
       _englishText = 'Are you ready to test yourself? Answer the questions correctly and collect points...';
     } else {
       _turkishText = 'Görseller yükleniyor lütfen bekle...';

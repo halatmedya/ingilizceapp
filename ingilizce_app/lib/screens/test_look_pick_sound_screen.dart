@@ -30,6 +30,7 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
   final _rand = Random();
   bool _loading = true;
   List<BookPage> _pool = [];
+  List<BookPage> _questionPool = []; // Sırayla kullanılacak sorular
   int _qIndex = 0; // 0..19
   late ConfettiController _confetti;
 
@@ -68,23 +69,62 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
       }
     }
     allPages.shuffle(_rand);
-    _pool = allPages.take(60).toList();
+    
+    // Maksimum 20 soru veya mevcut içerik sayısı kadar
+    int maxQuestions = allPages.length < 20 ? allPages.length : 20;
+    _pool = allPages.take(maxQuestions * 4).toList(); // Yanlış cevaplar için extra
+    _questionPool = allPages.take(maxQuestions).toList(); // Sadece sorular
+    
+    // İlk birkaç sesin preload edilmesi yeterli - arka planda devam eder
+    List<String> firstAudios = _questionPool
+        .take(5) // İlk 5 ses dosyası
+        .where((page) => page.audioPath.isNotEmpty)
+        .map((page) => page.audioPath)
+        .toList();
+    
+    if (firstAudios.isNotEmpty) {
+      debugPrint('Test için ilk ${firstAudios.length} ses dosyası preload ediliyor...');
+      await AudioService.preloadMultipleAudios(firstAudios);
+      debugPrint('İlk ses dosyaları preload tamamlandı!');
+      
+      // Diğer sesler arka planda preload edilsin
+      List<String> remainingAudios = _questionPool
+          .skip(5)
+          .where((page) => page.audioPath.isNotEmpty)
+          .map((page) => page.audioPath)
+          .toList();
+      
+      if (remainingAudios.isNotEmpty) {
+        AudioService.preloadMultipleAudios(remainingAudios).then((_) {
+          debugPrint('Kalan ses dosyaları arka planda preload tamamlandı!');
+        });
+      }
+    }
+    
     _qIndex = 0;
     _score = 0;
-  _redoPages.clear();
-  _inRedo = false;
-  _redoIndex = 0;
-  _initialWrongCount = 0;
-  _startedAt = DateTime.now();
+    _redoPages.clear();
+    _inRedo = false;
+    _redoIndex = 0;
+    _initialWrongCount = 0;
+    _startedAt = DateTime.now();
     _prepareQuestion();
     setState(() => _loading = false);
     _startTimerIfNeeded();
   }
 
   void _prepareQuestion() {
-    _question = _pool[_rand.nextInt(_pool.length)];
-  final wrongs = <BookPage>{};
-  while (wrongs.length < 3) {
+    // Sırayla sorular kullanılsın, aynı soru tekrarlanmasın
+    if (_qIndex >= _questionPool.length) {
+      // Tüm sorular bitti, test sonlandır
+      _finishTest();
+      return;
+    }
+    
+    _question = _questionPool[_qIndex];
+    
+    final wrongs = <BookPage>{};
+    while (wrongs.length < 3) {
       final candidate = _pool[_rand.nextInt(_pool.length)];
       if (candidate.audioPath != _question.audioPath) {
         wrongs.add(candidate);
@@ -95,17 +135,22 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
     _choices = list;
     _correctIdx = _choices.indexOf(_question);
     _animKey++;
-  _currentCorrect = _question;
-  _firstTry = true;
+    _currentCorrect = _question;
+    _firstTry = true;
+  }
+
+  void _finishTest() {
+    // Test tamamlandı, sonuç ekranına git
+    _maybeStartRedoOrFinish();
   }
 
   void _onPick(int idx) async {
     if (idx == _correctIdx) {
       _confetti.play();
-  _scoreAnimFrom = _score / 20.0;
-  _score++;
+      _scoreAnimFrom = _score / _questionPool.length.toDouble();
+      _score++;
       setState(() {
-        _qIndex = (_qIndex + 1).clamp(0, 20);
+        _qIndex = (_qIndex + 1).clamp(0, _questionPool.length);
       });
       if (_inRedo) {
         _redoIndex++;
@@ -115,7 +160,7 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
         }
         _prepareRedoQuestion();
       } else {
-        if (_qIndex >= 20) {
+        if (_qIndex >= _questionPool.length) {
           _maybeStartRedoOrFinish();
           return;
         }

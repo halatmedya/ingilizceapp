@@ -30,6 +30,7 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
   final _rand = Random();
   bool _loading = true;
   List<BookPage> _pool = [];
+  List<BookPage> _questionPool = []; // Sırayla kullanılacak sorular
   int _qIndex = 0; // 0..19
   late ConfettiController _confetti;
 
@@ -67,14 +68,45 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
       }
     }
     allPages.shuffle(_rand);
-    _pool = allPages.take(60).toList(); // enough randomness
+    
+    // Maksimum 20 soru veya mevcut içerik sayısı kadar
+    int maxQuestions = allPages.length < 20 ? allPages.length : 20;
+    _pool = allPages.take(maxQuestions * 4).toList(); // Yanlış cevaplar için extra
+    _questionPool = allPages.take(maxQuestions).toList(); // Sadece sorular
+    
+    // İlk birkaç sesin preload edilmesi yeterli - arka planda devam eder
+    List<String> firstAudios = _questionPool
+        .take(5) // İlk 5 ses dosyası
+        .where((page) => page.audioPath.isNotEmpty)
+        .map((page) => page.audioPath)
+        .toList();
+    
+    if (firstAudios.isNotEmpty) {
+      debugPrint('Test için ilk ${firstAudios.length} ses dosyası preload ediliyor...');
+      await AudioService.preloadMultipleAudios(firstAudios);
+      debugPrint('İlk ses dosyaları preload tamamlandı!');
+      
+      // Diğer sesler arka planda preload edilsin
+      List<String> remainingAudios = _questionPool
+          .skip(5)
+          .where((page) => page.audioPath.isNotEmpty)
+          .map((page) => page.audioPath)
+          .toList();
+      
+      if (remainingAudios.isNotEmpty) {
+        AudioService.preloadMultipleAudios(remainingAudios).then((_) {
+          debugPrint('Kalan ses dosyaları arka planda preload tamamlandı!');
+        });
+      }
+    }
+    
     _qIndex = 0;
     _score = 0;
-  _redoPages.clear();
-  _inRedo = false;
-  _redoIndex = 0;
-  _initialWrongCount = 0;
-  _startedAt = DateTime.now();
+    _redoPages.clear();
+    _inRedo = false;
+    _redoIndex = 0;
+    _initialWrongCount = 0;
+    _startedAt = DateTime.now();
     _prepareQuestion();
     setState(() => _loading = false);
     _playAudio();
@@ -82,11 +114,18 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
   }
 
   void _prepareQuestion() {
-    // pick one correct
-    final correct = _pool[_rand.nextInt(_pool.length)];
-  // pick 3 distinct wrong
-  final wrongs = <BookPage>{};
-  while (wrongs.length < 3) {
+    // Sırayla sorular kullanılsın, aynı soru tekrarlanmasın
+    if (_qIndex >= _questionPool.length) {
+      // Tüm sorular bitti, test sonlandır
+      _finishTest();
+      return;
+    }
+    
+    final correct = _questionPool[_qIndex];
+    
+    // 3 farklı yanlış cevap seç
+    final wrongs = <BookPage>{};
+    while (wrongs.length < 3) {
       final candidate = _pool[_rand.nextInt(_pool.length)];
       if (candidate.imagePath != correct.imagePath) {
         wrongs.add(candidate);
@@ -96,9 +135,14 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
     list.shuffle(_rand);
     _choices = list;
     _correctIdx = _choices.indexOf(correct);
-  _currentCorrect = correct;
-  _firstTry = true;
-  _animKey++;
+    _currentCorrect = correct;
+    _firstTry = true;
+    _animKey++;
+  }
+
+  void _finishTest() {
+    // Test tamamlandı, sonuç ekranına git
+    _maybeStartRedoOrFinish();
   }
 
   Future<void> _playAudio() async {
@@ -109,10 +153,10 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
   void _onPick(int idx) {
     if (idx == _correctIdx) {
       _confetti.play();
-  _scoreAnimFrom = _score / 20.0;
-  _score++;
+      _scoreAnimFrom = _score / _questionPool.length.toDouble();
+      _score++;
       setState(() {
-        _qIndex = (_qIndex + 1).clamp(0, 20);
+        _qIndex = (_qIndex + 1).clamp(0, _questionPool.length);
       });
       if (_inRedo) {
         // In redo phase, advance through redo list without changing score
@@ -123,7 +167,7 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
         }
         _prepareRedoQuestion();
       } else {
-        if (_qIndex >= 20) {
+        if (_qIndex >= _questionPool.length) {
           _maybeStartRedoOrFinish();
           return;
         }
@@ -335,7 +379,7 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
                         // Score progress (glass tube)
                         GlassTubeProgress(
                           begin: _scoreAnimFrom,
-                          end: _score / 20.0,
+                          end: _score / _questionPool.length.toDouble(),
                           duration: const Duration(milliseconds: 500),
                           height: 14,
                         ),
