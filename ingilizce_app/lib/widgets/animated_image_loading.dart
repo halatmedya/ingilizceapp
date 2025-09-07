@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../widgets/framed_scaffold.dart';
 
@@ -25,10 +26,17 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
   late AnimationController _progressController;
   late AnimationController _textController;
   late AnimationController _iconController;
+  late AnimationController _pulseController;
+  late AnimationController _waveController;
+  late AnimationController _particleController;
+  
   late Animation<double> _progressAnimation;
   late Animation<double> _textFadeAnimation;
   late Animation<double> _iconRotateAnimation;
   late Animation<double> _iconScaleAnimation;
+  late Animation<double> _pulseAnimation;
+  late Animation<double> _waveAnimation;
+  late Animation<double> _particleAnimation;
   
   double _progress = 0.0;
   bool _showSecondText = false;
@@ -40,8 +48,9 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
   void initState() {
     super.initState();
     
+    // Controllers
     _progressController = AnimationController(
-      duration: const Duration(seconds: 4),
+      duration: const Duration(seconds: 8), // 8 saniye minimum süre
       vsync: this,
     );
     
@@ -51,10 +60,26 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
     );
     
     _iconController = AnimationController(
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(seconds: 2),
       vsync: this,
     )..repeat();
     
+    _pulseController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _waveController = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat();
+    
+    _particleController = AnimationController(
+      duration: const Duration(seconds: 4),
+      vsync: this,
+    )..repeat();
+    
+    // Animations
     _progressAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _progressController, curve: Curves.easeInOut),
     );
@@ -63,12 +88,24 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
       CurvedAnimation(parent: _textController, curve: Curves.easeInOut),
     );
     
-    _iconRotateAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _iconController, curve: Curves.easeInOut),
+    _iconRotateAnimation = Tween<double>(begin: 0.0, end: 2 * math.pi).animate(
+      CurvedAnimation(parent: _iconController, curve: Curves.linear),
     );
     
-    _iconScaleAnimation = Tween<double>(begin: 0.9, end: 1.1).animate(
-      CurvedAnimation(parent: _iconController, curve: Curves.easeInOut),
+    _iconScaleAnimation = Tween<double>(begin: 0.8, end: 1.2).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.elasticInOut),
+    );
+    
+    _pulseAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+    
+    _waveAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _waveController, curve: Curves.linear),
+    );
+    
+    _particleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _particleController, curve: Curves.easeInOut),
     );
     
     _setupTexts();
@@ -91,10 +128,8 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
   }
 
   void _startLoading() {
-    // İlk metni göster
     _textController.forward();
     
-    // Progress animasyonu
     _progressAnimation.addListener(() {
       if (mounted) {
         setState(() {
@@ -104,17 +139,15 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
       }
     });
     
-    // Progress'i başlat
     _progressController.forward();
     
-    // Yarıda metni değiştir
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 4), () { // Yarısında metni değiştir (4 saniye)
       if (mounted) {
         _textController.reverse().then((_) {
           if (mounted) {
             setState(() {
-              _currentText = _englishText;
               _showSecondText = true;
+              _currentText = _englishText;
             });
             _textController.forward();
           }
@@ -122,7 +155,6 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
       }
     });
     
-    // Loading tamamlandığında kapat
     _progressController.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
         Future.delayed(const Duration(milliseconds: 300), () {
@@ -139,235 +171,278 @@ class _AnimatedImageLoadingState extends State<AnimatedImageLoading>
     _progressController.dispose();
     _textController.dispose();
     _iconController.dispose();
+    _pulseController.dispose();
+    _waveController.dispose();
+    _particleController.dispose();
     super.dispose();
   }
 
-  Color get _primaryColor {
+  Color _getThemeColor() {
     if (widget.isExplore) {
-      return const Color(0xFF4CAF50);
+      return const Color(0xFF00C2A8);
     } else if (widget.isTest) {
+      return const Color(0xFFFF6584);
+    } else {
       return const Color(0xFF6C63FF);
-    } else {
-      return const Color(0xFF2196F3);
     }
   }
 
-  Color get _secondaryColor {
-    if (widget.isExplore) {
-      return const Color(0xFF2E7D32);
-    } else if (widget.isTest) {
-      return const Color(0xFF8B5FFF);
-    } else {
-      return const Color(0xFF1976D2);
-    }
-  }
-
-  IconData get _iconData {
+  IconData _getThemeIcon() {
     if (widget.isExplore) {
       return Icons.explore;
     } else if (widget.isTest) {
       return Icons.quiz;
     } else {
-      return Icons.collections;
+      return Icons.book;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: FramedScaffold(
-        builder: (context) => Scaffold(
-          backgroundColor: const Color(0xFFfde7b5),
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [_primaryColor, _secondaryColor],
-              ),
+    final themeColor = _getThemeColor();
+    final themeIcon = _getThemeIcon();
+    
+    return FramedScaffold(
+      builder: (context) => Scaffold(
+        backgroundColor: Colors.black87,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 1.0,
+              colors: [
+                themeColor.withOpacity(0.1),
+                Colors.black87,
+                Colors.black,
+              ],
             ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Animasyonlu ikon
-                          AnimatedBuilder(
-                            animation: _iconController,
-                            builder: (context, child) {
-                              return Transform.scale(
-                                scale: _iconScaleAnimation.value,
-                                child: Transform.rotate(
-                                  angle: _iconRotateAnimation.value * 0.1,
-                                  child: Container(
-                                    width: 140,
-                                    height: 140,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white.withOpacity(0.2),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.5),
-                                        width: 4,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.2),
-                                          blurRadius: 20,
-                                          spreadRadius: 5,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Icon(
-                                      _iconData,
-                                      color: Colors.white,
-                                      size: 70,
-                                    ),
-                                  ),
+          ),
+          child: Stack(
+            children: [
+              // Animated particles background
+              ...List.generate(20, (index) => _buildParticle(index, themeColor)),
+              
+              // Wave effect
+              AnimatedBuilder(
+                animation: _waveAnimation,
+                builder: (context, child) {
+                  return CustomPaint(
+                    painter: WavePainter(_waveAnimation.value, themeColor),
+                    size: MediaQuery.of(context).size,
+                  );
+                },
+              ),
+              
+              // Main content
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Rotating and scaling icon
+                    AnimatedBuilder(
+                      animation: Listenable.merge([_iconRotateAnimation, _iconScaleAnimation]),
+                      builder: (context, child) {
+                        return Transform.rotate(
+                          angle: _iconRotateAnimation.value,
+                          child: Transform.scale(
+                            scale: _iconScaleAnimation.value,
+                            child: Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [
+                                    themeColor.withOpacity(0.8),
+                                    themeColor.withOpacity(0.3),
+                                  ],
                                 ),
-                              );
-                            },
-                          ),
-                          
-                          const SizedBox(height: 50),
-                          
-                          // Animasyonlu metin
-                          Container(
-                            height: 120,
-                            padding: const EdgeInsets.symmetric(horizontal: 30),
-                            child: Center(
-                              child: FadeTransition(
-                                opacity: _textFadeAnimation,
-                                child: Text(
-                                  _currentText,
-                                  style: TextStyle(
-                                    fontSize: _showSecondText ? 22 : 26,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    height: 1.4,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: themeColor.withOpacity(0.5),
+                                    blurRadius: 20,
+                                    spreadRadius: 5,
                                   ),
-                                  textAlign: TextAlign.center,
-                                ),
+                                ],
+                              ),
+                              child: Icon(
+                                themeIcon,
+                                size: 60,
+                                color: Colors.white,
                               ),
                             ),
                           ),
-                          
-                          const SizedBox(height: 40),
-                          
-                          // Güzel loading noktaları
-                          SizedBox(
-                            width: 80,
-                            height: 20,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: List.generate(4, (index) {
-                                return AnimatedBuilder(
-                                  animation: _iconController,
-                                  builder: (context, child) {
-                                    final delay = index * 0.2;
-                                    final value = (_iconController.value + delay) % 1.0;
-                                    final scale = 0.5 + 0.5 * (1 - (value - 0.5).abs() * 2).clamp(0.0, 1.0);
-                                    final opacity = 0.3 + 0.7 * scale;
-                                    
-                                    return Transform.scale(
-                                      scale: scale,
-                                      child: Container(
-                                        width: 12,
-                                        height: 12,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(opacity),
-                                          borderRadius: BorderRadius.circular(6),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.white.withOpacity(0.3),
-                                              blurRadius: 8,
-                                              spreadRadius: 2,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              }),
-                            ),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  ),
-                  
-                  // Progress alanı
-                  Padding(
-                    padding: const EdgeInsets.all(40),
-                    child: Column(
-                      children: [
-                        // Progress yüzdesi
-                        Text(
-                          '${(_progress * 100).toInt()}%',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        
-                        const SizedBox(height: 20),
-                        
-                        // Progress bar
-                        Container(
-                          height: 6,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(3),
-                            color: Colors.white.withOpacity(0.3),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
+                    
+                    const SizedBox(height: 50),
+                    
+                    // Pulsing progress circle
+                    AnimatedBuilder(
+                      animation: _pulseAnimation,
+                      builder: (context, child) {
+                        return Transform.scale(
+                          scale: _pulseAnimation.value,
+                          child: SizedBox(
+                            width: 120,
+                            height: 120,
                             child: Stack(
                               children: [
-                                LinearProgressIndicator(
-                                  value: _progress,
-                                  backgroundColor: Colors.transparent,
-                                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                                // Background circle
+                                Container(
+                                  width: 120,
+                                  height: 120,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: themeColor.withOpacity(0.3),
+                                      width: 3,
+                                    ),
+                                  ),
                                 ),
-                                // Işıltı efekti
+                                // Progress circle
                                 AnimatedBuilder(
-                                  animation: _progressController,
+                                  animation: _progressAnimation,
                                   builder: (context, child) {
-                                    return Positioned(
-                                      left: _progress * MediaQuery.of(context).size.width * 0.6 - 20,
-                                      child: Container(
-                                        width: 40,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Colors.white.withOpacity(0.0),
-                                              Colors.white.withOpacity(0.8),
-                                              Colors.white.withOpacity(0.0),
-                                            ],
-                                          ),
-                                        ),
+                                    return SizedBox(
+                                      width: 120,
+                                      height: 120,
+                                      child: CircularProgressIndicator(
+                                        value: _progressAnimation.value,
+                                        strokeWidth: 6,
+                                        valueColor: AlwaysStoppedAnimation<Color>(themeColor),
+                                        backgroundColor: Colors.transparent,
                                       ),
                                     );
                                   },
+                                ),
+                                // Percentage text
+                                Center(
+                                  child: AnimatedBuilder(
+                                    animation: _progressAnimation,
+                                    builder: (context, child) {
+                                      return Text(
+                                        '${(_progressAnimation.value * 100).toInt()}%',
+                                        style: TextStyle(
+                                          color: themeColor,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  ),
-                ],
+                    
+                    const SizedBox(height: 50),
+                    
+                    // Animated text
+                    AnimatedBuilder(
+                      animation: _textFadeAnimation,
+                      builder: (context, child) {
+                        return Opacity(
+                          opacity: _textFadeAnimation.value,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 40),
+                            child: Text(
+                              _currentText,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.9),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _buildParticle(int index, Color color) {
+    final delay = index * 0.1;
+    return AnimatedBuilder(
+      animation: _particleAnimation,
+      builder: (context, child) {
+        final progress = (_particleAnimation.value + delay) % 1.0;
+        final size = MediaQuery.of(context).size;
+        final x = (math.sin(progress * 2 * math.pi + index) + 1) / 2 * size.width;
+        final y = (math.cos(progress * 2 * math.pi + index * 0.7) + 1) / 2 * size.height;
+        final opacity = (math.sin(progress * math.pi) * 0.5).clamp(0.0, 1.0);
+        
+        return Positioned(
+          left: x,
+          top: y,
+          child: Opacity(
+            opacity: opacity,
+            child: Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withOpacity(0.6),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withOpacity(0.3),
+                    blurRadius: 8,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class WavePainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  WavePainter(this.progress, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withOpacity(0.1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final path = Path();
+    final waveLength = size.width / 2;
+    final amplitude = 30;
+
+    for (int i = 0; i < 3; i++) {
+      path.reset();
+      final offsetY = size.height * 0.3 + i * 60;
+      final phaseShift = progress * 2 * math.pi + i * math.pi / 3;
+
+      path.moveTo(0, offsetY);
+      
+      for (double x = 0; x <= size.width; x += 1) {
+        final y = offsetY + amplitude * math.sin((x / waveLength) * 2 * math.pi + phaseShift);
+        path.lineTo(x, y);
+      }
+      
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(WavePainter oldDelegate) => progress != oldDelegate.progress;
 }

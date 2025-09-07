@@ -8,6 +8,7 @@ import 'package:ingilizce_app/services/audio_service.dart';
 import 'package:ingilizce_app/services/excel_service.dart';
 import 'package:ingilizce_app/widgets/framed_scaffold.dart';
 import 'package:ingilizce_app/widgets/glass_tube_progress.dart';
+import 'package:ingilizce_app/widgets/modern_app_bar.dart';
 
 class TestLookPickSoundScreen extends StatefulWidget {
   final bool timed;
@@ -274,9 +275,8 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
   Widget build(BuildContext context) {
     return FramedScaffold(
       builder: (context) => Scaffold(
-        appBar: AppBar(
-          title: Text('Soru ${_qIndex + 1} / 20'),
-          backgroundColor: const Color(0xFFFF6584),
+        appBar: ModernAppBar(
+          title: 'Soru ${_qIndex + 1} / 20',
           actions: [
             Center(
               child: Padding(

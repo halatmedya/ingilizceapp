@@ -4,6 +4,7 @@ import 'package:ingilizce_app/services/excel_service.dart';
 import 'package:ingilizce_app/models/book.dart';
 import 'package:ingilizce_app/screens/book_reading_screen.dart';
 import 'package:ingilizce_app/widgets/framed_scaffold.dart';
+import 'package:ingilizce_app/widgets/modern_app_bar.dart';
 
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
@@ -84,27 +85,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Widget _buildFavoritesContent() {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFF5DA2),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text('Favoriler ❤️'),
-        centerTitle: true,
+      backgroundColor: const Color(0xFFE8C5A0), // Bej-pembe arası renk
+      appBar: const ModernAppBar(
+        title: 'Favoriler ❤️',
       ),
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFFFDFCFB),
-              const Color(0xFFFFEEF5),
-              const Color(0xFFFFD6E8),
-              const Color(0xFFFFC2DF),
+              Color(0xFFE8C5A0), // Bej-pembe
+              Color(0xFFF5DEB3), // Wheat
+              Color(0xFFDEB887), // Burlywood
+              Color(0xFFD2B48C), // Tan
             ],
           ),
         ),

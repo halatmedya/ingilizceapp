@@ -3,6 +3,7 @@ import '../models/book.dart';
 import '../services/excel_service.dart';
 import 'book_reading_screen.dart';
 import '../widgets/framed_scaffold.dart';
+import '../widgets/modern_app_bar.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -83,16 +84,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildMobileContent() {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5DC),
-      appBar: AppBar(
-        title: const Text('Ara 🔎'),
-        backgroundColor: const Color(0xFFE8DCC6),
-        elevation: 0,
-        centerTitle: true,
-        foregroundColor: const Color(0xFF8B4513),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: const ModernAppBar(
+        title: 'Ara 🔎',
       ),
       body: Container(
         decoration: const BoxDecoration(

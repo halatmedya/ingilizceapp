@@ -4,6 +4,7 @@ import '../services/excel_service.dart';
 import '../services/asset_preloader.dart';
 import 'book_reading_screen.dart';
 import '../widgets/framed_scaffold.dart';
+import '../widgets/modern_app_bar.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -49,12 +50,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Widget _buildMobileContent() {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5DC),
-      appBar: AppBar(
-        title: const Text('Kategoriler 📚'),
-        backgroundColor: const Color(0xFF6C63FF),
-        elevation: 0,
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: const ModernAppBar(
+        title: 'Kategoriler 📚',
       ),
       body: isLoading
           ? const Center(
@@ -175,39 +172,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         color: Colors.white,
                       ),
                     ),
-              // Başlık overlay
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.8),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                  child: Text(
-                    book.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
             ],
           ),
         ),

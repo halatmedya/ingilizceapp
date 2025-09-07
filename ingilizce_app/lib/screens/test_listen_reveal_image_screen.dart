@@ -7,6 +7,7 @@ import 'package:ingilizce_app/models/book_page.dart';
 import 'package:ingilizce_app/services/audio_service.dart';
 import 'package:ingilizce_app/services/excel_service.dart';
 import 'package:ingilizce_app/widgets/framed_scaffold.dart';
+import 'package:ingilizce_app/widgets/modern_app_bar.dart';
 
 class TestListenRevealImageScreen extends StatefulWidget {
   final bool timed;
@@ -265,10 +266,8 @@ class _TestListenRevealImageScreenState extends State<TestListenRevealImageScree
   Widget build(BuildContext context) {
     return FramedScaffold(
       builder: (context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Ses Dinle - Görsel Aç'),
-          backgroundColor: const Color(0xFF8E24AA),
-          centerTitle: true,
+        appBar: const ModernAppBar(
+          title: 'Ses Dinle - Görsel Aç',
         ),
         backgroundColor: const Color(0xFFE1F5FE),
         body: _loading

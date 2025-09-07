@@ -4,6 +4,7 @@ import 'package:ingilizce_app/screens/search_screen.dart';
 import 'package:ingilizce_app/screens/favorites_page.dart' as fav;
 import 'package:ingilizce_app/screens/explore_screen.dart';
 import 'package:ingilizce_app/screens/self_test_menu_screen.dart';
+import 'package:ingilizce_app/widgets/modern_app_bar.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -98,19 +99,9 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildMobileContent(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFDFCFB),
-      appBar: AppBar(
-        title: const Text(
-          'İngilizce App',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        backgroundColor: const Color(0xFF6C63FF),
-        elevation: 0,
-        centerTitle: true,
+      backgroundColor: const Color(0xFFD2B48C), // Kahve-bej arası renk
+      appBar: const ModernAppBar(
+        title: 'İngilizce App',
         automaticallyImplyLeading: false,
       ),
       body: Container(
@@ -126,7 +117,7 @@ class HomeScreen extends StatelessWidget {
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
-            color: const Color(0xFFfde7b5).withOpacity(0.8),
+            color: const Color(0xFFD2B48C).withOpacity(0.8), // Overlay rengi de aynı kahve-bej
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 20.0),

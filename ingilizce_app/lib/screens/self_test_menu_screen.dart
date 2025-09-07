@@ -7,6 +7,7 @@ import 'package:ingilizce_app/screens/test_listen_reveal_image_screen.dart';
 import 'package:ingilizce_app/services/excel_service.dart';
 import 'package:ingilizce_app/services/asset_preloader.dart';
 import 'package:ingilizce_app/widgets/framed_scaffold.dart';
+import 'package:ingilizce_app/widgets/modern_app_bar.dart';
 
 class SelfTestMenuScreen extends StatefulWidget {
   const SelfTestMenuScreen({super.key});
@@ -43,10 +44,8 @@ class _SelfTestMenuScreenState extends State<SelfTestMenuScreen> {
   Widget build(BuildContext context) {
     return FramedScaffold(
       builder: (context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Kendini Test Et'),
-          backgroundColor: const Color(0xFFFF6584),
-          centerTitle: true,
+        appBar: const ModernAppBar(
+          title: 'Kendini Test Et',
         ),
         backgroundColor: const Color(0xFFfde7b5),
         body: _loading
