@@ -47,11 +47,14 @@ dependencies:
   # Paylaşım için
   share_plus: ^10.1.2
   
-  # Shared preferences (favoriler için)
-  shared_preferences: ^2.3.3
+    # Shared preferences (favoriler için)
+  shared_preferences: ^2.3.2
   
-  # Confetti effect for correct answers
+  # Confetti animasyonu için
   confetti: ^0.7.0
+  
+  # Video player için loading ekranları
+  video_player: ^2.9.1
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +83,7 @@ flutter:
     - assets/
     - assets/images/
     - assets/ses/
+    - assets/kapaklar/
     - assets/sistem.xlsx
 
   # An image asset can refer to one or more resolution-specific "variants", see

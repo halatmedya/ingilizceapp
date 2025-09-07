@@ -89,7 +89,7 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
         wrongs.add(candidate);
       }
     }
-    final list = [_question, ...wrongs.toList()];
+    final list = [_question, ...wrongs];
     list.shuffle(_rand);
     _choices = list;
     _correctIdx = _choices.indexOf(_question);
@@ -187,7 +187,7 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
         wrongs.add(candidate);
       }
     }
-    final list = [correct, ...wrongs.toList()];
+    final list = [correct, ...wrongs];
     list.shuffle(_rand);
     _choices = list;
     _correctIdx = _choices.indexOf(correct);
@@ -361,9 +361,9 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
                             itemCount: 4,
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              childAspectRatio: 3.0, // wide buttons
+                              mainAxisSpacing: 6,
+                              crossAxisSpacing: 6,
+                              childAspectRatio: 4.5, // daha düşük ses butonları
                             ),
                             itemBuilder: (context, i) {
                               return ElevatedButton.icon(
@@ -373,7 +373,7 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFFFF6584),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
                               );
@@ -390,16 +390,16 @@ class _TestLookPickSoundScreenState extends State<TestLookPickSoundScreen> {
                               itemCount: 4,
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: 3.0,
+                                mainAxisSpacing: 6,
+                                crossAxisSpacing: 6,
+                                childAspectRatio: 4.5, // daha düşük cevap butonları
                               ),
                               itemBuilder: (context, i) {
                                 return OutlinedButton(
                                   onPressed: () => _onPick(i),
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(color: Color(0xFF8B7355)),
-                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    padding: const EdgeInsets.symmetric(vertical: 6),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
                                   child: Text('Cevap ${i + 1}'),

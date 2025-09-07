@@ -5,7 +5,9 @@ import '../models/book_page.dart';
 import '../services/excel_service.dart';
 import '../services/audio_service.dart';
 import '../services/favorites_service.dart';
+import '../services/asset_preloader.dart';
 import '../widgets/framed_scaffold.dart';
+import '../widgets/explore_loading_dialog.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -27,7 +29,45 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    _loadRandomPages();
+    // Loading'i initState'den sonra başlat
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && isLoading) {
+        _showLoadingAndLoad();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Loading çağrısını kaldırdık
+  }
+
+  Future<void> _showLoadingAndLoad() async {
+    // Loading sayfasına navigate et
+    bool? result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (BuildContext context) {
+          return ExploreLoadingDialog(
+            loadFunction: _loadRandomPages,
+          );
+        },
+      ),
+    );
+
+    // Loading tamamlandıysa normal akışa devam et
+    if (result == true && mounted) {
+      // Loading başarıyla tamamlandı, şimdi ses çal
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted && randomPages.isNotEmpty) {
+          _playCurrentPageAudio();
+        }
+      });
+    } else if (result != true && mounted) {
+      // Eğer loading iptal oldu ise geri git
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _loadRandomPages() async {
@@ -43,19 +83,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
       // Karıştır
       allPages.shuffle();
 
-      setState(() {
-        randomPages = allPages;
-        isLoading = false;
-      });
+      randomPages = allPages;
+      isLoading = false;
 
       _loadFavoriteStates();
+      
+      // Loading ekranı kapandıktan sonra ses çal
+      // Bu metod loading dialog'undan çağrıldığı için
+      // ses çalmayı daha sonraya ertele
     } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('İçerik yüklenirken hata oluştu: $e')),
-      );
+      isLoading = false;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('İçerik yüklenirken hata oluştu: $e')),
+        );
+      }
     }
   }
 
@@ -221,7 +263,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           setState(() {
                             currentPageIndex = index;
                           });
-                          _playCurrentPageAudio();
+                          
+                          // Kısa delay ile otomatik ses çal
+                          Future.delayed(const Duration(milliseconds: 500), () {
+                            _playCurrentPageAudio();
+                          });
+                          
+                          // Background'da sonraki 20 sayfayı preload et
+                          _preloadNextPagesInBackground(index);
                         },
                         itemBuilder: (context, index) {
                           return _buildPageContent(randomPages[index]);
@@ -379,5 +428,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
         ],
       ),
     );
+  }
+
+  // Background'da sonraki sayfaları preload et
+  void _preloadNextPagesInBackground(int currentIndex) {
+    // UI'yi etkilememek için async olarak çalıştır
+    Future.microtask(() async {
+      int startIndex = currentIndex + 1;
+      await AssetPreloader.preloadPagesInBackground(
+        context: context,
+        pages: randomPages,
+        startIndex: startIndex,
+        count: 20,
+      );
+    });
   }
 }

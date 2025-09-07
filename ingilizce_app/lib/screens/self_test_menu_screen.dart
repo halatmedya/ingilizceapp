@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:ingilizce_app/models/book.dart';
+import 'package:ingilizce_app/models/book_page.dart';
 import 'package:ingilizce_app/screens/test_listen_pick_image_screen.dart';
 import 'package:ingilizce_app/screens/test_look_pick_sound_screen.dart';
+import 'package:ingilizce_app/screens/test_listen_reveal_image_screen.dart';
 import 'package:ingilizce_app/services/excel_service.dart';
+import 'package:ingilizce_app/services/asset_preloader.dart';
 import 'package:ingilizce_app/widgets/framed_scaffold.dart';
 
 class SelfTestMenuScreen extends StatefulWidget {
@@ -174,32 +177,39 @@ class _SelfTestMenuScreenState extends State<SelfTestMenuScreen> {
                       context,
                       title: '1) Sesi dinle, görseli seç',
                       subtitle: '20 soru • doğruya konfeti',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => TestListenPickImageScreen(
-                            timed: _timed,
-                            perQuestionSeconds: _perQuestionSeconds,
-                            categoryTitle: _selected == 'Hepsi' ? null : _selected,
-                          ),
-                        ),
-                      ),
+                      onTap: () async {
+                        await _startTestWithLoading(
+                          context: context,
+                          testType: 'listen',
+                          categoryTitle: _selected == 'Hepsi' ? null : _selected,
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
                     _buildMenuButton(
                       context,
                       title: '2) Görsele bak, sesi bul',
                       subtitle: '20 soru • doğruya konfeti',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => TestLookPickSoundScreen(
-                            timed: _timed,
-                            perQuestionSeconds: _perQuestionSeconds,
-                            categoryTitle: _selected == 'Hepsi' ? null : _selected,
-                          ),
-                        ),
-                      ),
+                      onTap: () async {
+                        await _startTestWithLoading(
+                          context: context,
+                          testType: 'look',
+                          categoryTitle: _selected == 'Hepsi' ? null : _selected,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _buildMenuButton(
+                      context,
+                      title: '3) Sesi dinle, görseli aç',
+                      subtitle: '20 soru • kartı çevir',
+                      onTap: () async {
+                        await _startTestWithLoading(
+                          context: context,
+                          testType: 'reveal',
+                          categoryTitle: _selected == 'Hepsi' ? null : _selected,
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -238,5 +248,134 @@ class _SelfTestMenuScreenState extends State<SelfTestMenuScreen> {
         ),
       ),
     );
+  }
+
+  // Test'i loading ile başlat
+  Future<void> _startTestWithLoading({
+    required BuildContext context,
+    required String testType,
+    String? categoryTitle,
+  }) async {
+    try {
+      // Test için gerekli sayfaları topla
+      List<Book> allBooks = await ExcelService.loadBooks();
+      List<BookPage> testPages = [];
+      
+      if (categoryTitle == null) {
+        // Tüm kitaplardan sayfaları al
+        for (Book book in allBooks) {
+          testPages.addAll(book.pages);
+        }
+      } else {
+        // Sadece seçili kategoriden sayfaları al
+        Book? selectedBook = allBooks.firstWhere(
+          (book) => book.title == categoryTitle,
+          orElse: () => allBooks.first,
+        );
+        testPages.addAll(selectedBook.pages);
+      }
+      
+      // Loading sayfasına navigate et
+      bool? result = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (BuildContext context) {
+            return PreloadingDialog(
+              title: 'Test Hazırlanıyor...',
+              isExplore: false,
+              isTest: true,
+              preloadFunction: (onProgress) async {
+                await AssetPreloader.preloadTestAssets(
+                  context: context,
+                  testPages: testPages.take(20).toList(), // İlk 20 soruyu preload et
+                  onProgress: onProgress,
+                );
+              },
+            );
+          },
+        ),
+      );
+
+      // Preloading tamamlandıysa test'i başlat
+      if (result == true && mounted) {
+        if (testType == 'listen') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TestListenPickImageScreen(
+                timed: _timed,
+                perQuestionSeconds: _perQuestionSeconds,
+                categoryTitle: categoryTitle,
+              ),
+            ),
+          );
+        } else if (testType == 'look') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TestLookPickSoundScreen(
+                timed: _timed,
+                perQuestionSeconds: _perQuestionSeconds,
+                categoryTitle: categoryTitle,
+              ),
+            ),
+          );
+        } else if (testType == 'reveal') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TestListenRevealImageScreen(
+                timed: _timed,
+                perQuestionSeconds: _perQuestionSeconds,
+                categoryTitle: categoryTitle,
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Test başlatma hatası: $e');
+      // Hata durumunda da test'i başlat
+      if (mounted) {
+        _navigateToTest(testType, categoryTitle);
+      }
+    }
+  }
+
+  void _navigateToTest(String testType, String? categoryTitle) {
+    if (testType == 'listen') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TestListenPickImageScreen(
+            timed: _timed,
+            perQuestionSeconds: _perQuestionSeconds,
+            categoryTitle: categoryTitle,
+          ),
+        ),
+      );
+    } else if (testType == 'look') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TestLookPickSoundScreen(
+            timed: _timed,
+            perQuestionSeconds: _perQuestionSeconds,
+            categoryTitle: categoryTitle,
+          ),
+        ),
+      );
+    } else if (testType == 'reveal') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TestListenRevealImageScreen(
+            timed: _timed,
+            perQuestionSeconds: _perQuestionSeconds,
+            categoryTitle: categoryTitle,
+          ),
+        ),
+      );
+    }
   }
 }

@@ -91,7 +91,7 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
         wrongs.add(candidate);
       }
     }
-    final list = [correct, ...wrongs.toList()];
+    final list = [correct, ...wrongs];
     list.shuffle(_rand);
     _choices = list;
     _correctIdx = _choices.indexOf(correct);
@@ -194,7 +194,7 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
         wrongs.add(candidate);
       }
     }
-    final list = [correct, ...wrongs.toList()];
+    final list = [correct, ...wrongs];
     list.shuffle(_rand);
     _choices = list;
     _correctIdx = _choices.indexOf(correct);
@@ -359,10 +359,10 @@ class _TestListenPickImageScreenState extends State<TestListenPickImageScreen> {
                               itemCount: 4,
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                // Even taller tiles for more vertical image space
-                                childAspectRatio: 0.66,
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
+                                // Daha yüksek görseller için oranı azalttık
+                                childAspectRatio: 0.65,
                               ),
                               itemBuilder: (_, i) {
                                 final p = _choices[i];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/book.dart';
 import '../services/excel_service.dart';
+import '../services/asset_preloader.dart';
 import 'book_reading_screen.dart';
 import '../widgets/framed_scaffold.dart';
 
@@ -103,13 +104,36 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _buildBookCard(Book book) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => BookReadingScreen(book: book),
-          ),
+      onTap: () async {
+        // Loading dialog göster ve asset'leri preload et
+        bool? result = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return PreloadingDialog(
+              title: 'Kitap Hazırlanıyor...',
+              isExplore: false,
+              isTest: false,
+              preloadFunction: (onProgress) async {
+                await AssetPreloader.preloadBookAssets(
+                  context: context,
+                  book: book,
+                  onProgress: onProgress,
+                );
+              },
+            );
+          },
         );
+
+        // Preloading tamamlandıysa kitabı aç
+        if (result == true && mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => BookReadingScreen(book: book),
+            ),
+          );
+        }
       },
       child: Container(
         decoration: BoxDecoration(
