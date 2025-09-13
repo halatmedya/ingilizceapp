@@ -38,8 +38,11 @@ dependencies:
   # Excel dosyası okumak için
   excel: ^4.0.3
   
-  # Ses çalmak için
-  audioplayers: ^6.1.0
+  # Ses çalmak için - mobil
+  flutter_sound: ^9.2.13
+  
+  # Path provider (ses dosyaları için)
+  path_provider: ^2.1.1
   
   # Page view için
   page_view_dot_indicator: ^2.3.0
